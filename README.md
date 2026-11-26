@@ -25,7 +25,7 @@ With the local Faultline Control Plane running, run this from the demo repo.
 The script requires Bash, Git, curl, Python 3, and `dirname`. The demo app can stay stopped.
 
 ```bash
-./scripts/register-faultline-release.sh v0.1.0
+./scripts/register-faultline-release.sh
 ```
 
 In Faultline, go to the workspace's **Projects** list and open the demo project's
@@ -33,8 +33,19 @@ details. In **Release key**, choose **Generate release key** if one doesn't
 exist, then **Copy release key**. Faultline shows the full key only when it
 issues it. If a key already exists, use your saved copy.
 
-Paste the key at the hidden prompt, or supply `FAULTLINE_RELEASE_TOKEN` in the
-environment for non-interactive runs. Set `FAULTLINE_BASE_URL` to override
+Set the version and key in the demo repo's gitignored `.env` file.
+
+```dotenv
+FAULTLINE_RELEASE_VERSION=v0.1.0
+FAULTLINE_RELEASE_TOKEN=<your release key>
+```
+
+A version argument such as `./scripts/register-faultline-release.sh v0.1.1`
+overrides the configured version. Nonempty `FAULTLINE_RELEASE_VERSION` and
+`FAULTLINE_RELEASE_TOKEN` environment variables take precedence over `.env`.
+If neither source provides a key, the script prompts without echoing in an
+interactive terminal and exits with an error in non-interactive runs.
+Set `FAULTLINE_BASE_URL` in the environment to override
 `http://localhost:8010`. You can also run the script by absolute path from
 another directory.
 

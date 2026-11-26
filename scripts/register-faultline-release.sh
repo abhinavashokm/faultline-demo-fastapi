@@ -2,8 +2,8 @@
 set +x
 set -euo pipefail
 
-if [[ $# -ne 1 || -z $1 ]]; then
-    printf 'Usage: %s <release-version>\n' "${0##*/}" >&2
+if [[ $# -gt 1 ]]; then
+    printf 'Usage: %s [release-version]\n' "${0##*/}" >&2
     exit 1
 fi
 
@@ -15,8 +15,45 @@ for tool in git curl python3 dirname; do
 done
 
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+
+read_dotenv() {
+    [[ -f $repo_dir/.env ]] || return 0
+    python3 - "$repo_dir/.env" "$1" <<'PY'
+import re
+import sys
+
+key = re.escape(sys.argv[2])
+setting = re.compile(rf"\s*(?:export\s+)?{key}\s*=\s*(.*?)\s*")
+value = ""
+with open(sys.argv[1], encoding="utf-8-sig") as dotenv:
+    for line in dotenv:
+        match = setting.fullmatch(line)
+        if match:
+            raw = match[1]
+            if raw[:1] in ("'", '"'):
+                quoted, closing_quote, _ = raw[1:].partition(raw[0])
+                value = quoted if closing_quote else ""
+            else:
+                value = re.split(r"\s+#", raw, maxsplit=1)[0]
+print(value)
+PY
+}
+
+version=${1:-${FAULTLINE_RELEASE_VERSION:-}}
+if [[ -z $version ]]; then
+    version=$(read_dotenv FAULTLINE_RELEASE_VERSION)
+fi
+if [[ -z $version ]]; then
+    printf 'Pass a release version or set FAULTLINE_RELEASE_VERSION in the environment or the demo repo’s .env.\n' >&2
+    exit 1
+fi
+
 commit_sha=$(git -C "$repo_dir" rev-parse --verify HEAD)
-payload=$(python3 -c 'import json, sys; print(json.dumps({"version": sys.argv[1], "commit_sha": sys.argv[2]}))' "$1" "$commit_sha")
+payload=$(python3 -c 'import json, sys; print(json.dumps({"version": sys.argv[1], "commit_sha": sys.argv[2]}))' "$version" "$commit_sha")
+
+if [[ -z ${FAULTLINE_RELEASE_TOKEN:-} ]]; then
+    FAULTLINE_RELEASE_TOKEN=$(read_dotenv FAULTLINE_RELEASE_TOKEN)
+fi
 
 if [[ -z ${FAULTLINE_RELEASE_TOKEN:-} && -t 0 ]]; then
     printf 'Faultline release key: ' >&2
@@ -24,7 +61,7 @@ if [[ -z ${FAULTLINE_RELEASE_TOKEN:-} && -t 0 ]]; then
     printf '\n' >&2
 fi
 if [[ -z ${FAULTLINE_RELEASE_TOKEN:-} ]]; then
-    printf 'A Faultline release key is required. Set FAULTLINE_RELEASE_TOKEN or run from an interactive terminal.\n' >&2
+    printf 'Set FAULTLINE_RELEASE_TOKEN in the environment or the demo repo’s .env, or run from an interactive terminal.\n' >&2
     exit 1
 fi
 if [[ $FAULTLINE_RELEASE_TOKEN == *$'\r'* || $FAULTLINE_RELEASE_TOKEN == *$'\n'* ]]; then
