@@ -5,8 +5,10 @@ import random
 import time
 
 from dotenv import load_dotenv
+
 import faultline
 from faultline.integrations.fastapi import FaultlineFastAPIMiddleware
+
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
