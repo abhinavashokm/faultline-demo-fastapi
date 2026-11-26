@@ -19,6 +19,30 @@ A standalone FastAPI demo app with endpoints that misbehave on purpose.
    http://localhost:8000
    ```
 
+## Register a release locally
+
+With the local Faultline Control Plane running, run this from the demo repo.
+The script requires Bash, Git, curl, Python 3, and `dirname`. The demo app can stay stopped.
+
+```bash
+./scripts/register-faultline-release.sh v0.1.0
+```
+
+In Faultline, go to the workspace's **Projects** list and open the demo project's
+details. In **Release key**, choose **Generate release key** if one doesn't
+exist, then **Copy release key**. Faultline shows the full key only when it
+issues it. If a key already exists, use your saved copy.
+
+Paste the key at the hidden prompt, or supply `FAULTLINE_RELEASE_TOKEN` in the
+environment for non-interactive runs. Set `FAULTLINE_BASE_URL` to override
+`http://localhost:8010`. You can also run the script by absolute path from
+another directory.
+
+The first registration prints HTTP 201 and a JSON body with the release ID,
+version, and commit SHA. Running the same command at the same commit returns
+HTTP 200 with the same release ID. Choose **Open project**, then **Releases**,
+to verify the version and commit.
+
 ## Where to add your own setup
 
 In `chaos_shop.py`, you will find specific placeholders and helper functions:
