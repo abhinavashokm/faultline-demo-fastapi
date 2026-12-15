@@ -19,6 +19,26 @@ A standalone FastAPI demo app with endpoints that misbehave on purpose.
    http://localhost:8000
    ```
 
+## Test Faultline webhook notifications
+
+1. From the demo repo, with the demo dependencies installed, start the app.
+
+   ```bash
+   uvicorn chaos_shop:app --port 8000
+   ```
+
+2. Start an HTTPS tunnel that forwards to `http://127.0.0.1:8000`. Faultline
+   needs a public HTTPS URL to reach the receiver even when the demo runs
+   locally.
+3. In your Faultline project, go to **Alerts → Notification channels** and
+   create a **Webhook** channel. Append `/webhooks/faultline` to your tunnel's
+   public HTTPS URL, then save it as the destination.
+4. Copy the channel's signing secret when Faultline displays it. Set
+   `FAULTLINE_WEBHOOK_SIGNING_SECRET` in the demo repo's `.env`, then restart
+   Uvicorn with the command above.
+5. Click **Test** on the channel. The receiver returns HTTP 204 and logs
+   `event_type='notification.test'` and the delivery ID in the Uvicorn terminal.
+
 ## Register a release locally
 
 With the local Faultline Control Plane running, run this from the demo repo.

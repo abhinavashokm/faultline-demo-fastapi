@@ -210,6 +210,15 @@
       gap: 12px;
     }
 
+    .webhook-activity {
+      margin-top: 24px;
+    }
+
+    .webhook-activity .result-meta {
+      margin-bottom: 0;
+      overflow-wrap: anywhere;
+    }
+
     .empty-state {
       padding: 36px 16px;
       text-align: center;
@@ -472,11 +481,58 @@
         <div id="results-log" class="results-log">
           <div id="empty-state" class="empty-state">No requests yet. Click a button on the left.</div>
         </div>
+        <section class="webhook-activity" aria-labelledby="webhook-activity-title">
+          <h2 id="webhook-activity-title" class="column-title">Webhook activity</h2>
+          <div id="webhook-activity-log" class="results-log" aria-live="polite">
+            <div class="empty-state">Connecting to webhook activity…</div>
+          </div>
+          <p id="webhook-activity-status" class="trigger-desc" role="status"></p>
+        </section>
       </section>
     </main>
   </div>
 
   <script>
+    const webhookLog = document.getElementById('webhook-activity-log');
+    const webhookStatus = document.getElementById('webhook-activity-status');
+    const webhookStream = new EventSource('/webhooks/faultline/activity');
+
+    webhookStream.onopen = () => {
+      webhookStatus.textContent = '';
+    };
+    webhookStream.onerror = () => {
+      webhookStatus.textContent = 'Webhook activity disconnected. Reconnecting…';
+    };
+    webhookStream.onmessage = (message) => {
+      const receipts = JSON.parse(message.data);
+      if (receipts.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'No webhooks received yet.';
+        webhookLog.replaceChildren(empty);
+        return;
+      }
+
+      webhookLog.replaceChildren(...receipts.map((receipt) => {
+        const card = document.createElement('article');
+        card.className = 'result-card';
+        const meta = document.createElement('div');
+        meta.className = 'result-meta';
+        const event = document.createElement('strong');
+        event.className = 'result-route font-mono';
+        event.textContent = receipt.event_type;
+        const delivery = document.createElement('span');
+        delivery.textContent = receipt.delivery_id ? `Delivery ${receipt.delivery_id}` : 'No delivery ID';
+        const time = document.createElement('time');
+        time.className = 'result-time';
+        time.dateTime = receipt.received_at;
+        time.textContent = new Date(receipt.received_at).toLocaleString();
+        meta.append(event, delivery, time);
+        card.append(meta);
+        return card;
+      }));
+    };
+
     function addResultCard(entry) {
       const log = document.getElementById('results-log');
       const empty = document.getElementById('empty-state');
