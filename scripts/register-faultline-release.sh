@@ -70,7 +70,7 @@ if [[ $FAULTLINE_RELEASE_TOKEN == *$'\r'* || $FAULTLINE_RELEASE_TOKEN == *$'\n'*
 fi
 
 base_url=${FAULTLINE_BASE_URL:-http://localhost:8010}
-release_url="${base_url%/}/api/v1/projects/be9c6151-f413-4c79-8745-0697879672ef/releases"
+release_url="${base_url%/}/api/v1/projects/0781147e-e47f-4fc8-928b-968e0edc9fae/releases"
 
 if ! response=$(curl --disable --silent --show-error --proto '=http,https' \
     --request POST --header 'Content-Type: application/json' --header @- \
