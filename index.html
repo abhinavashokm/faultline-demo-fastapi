@@ -410,6 +410,10 @@
               <button type="button" class="btn btn-primary font-mono" onclick="runRequest('GET', '/new-issue', undefined, this)">/new-issue</button>
               <span class="trigger-desc">Unique exception every call (triggers new issue alert)</span>
             </div>
+            <div class="trigger-item">
+              <button type="button" class="btn btn-primary font-mono" onclick="runRequest('GET', '/checkout', undefined, this)">/checkout</button>
+              <span class="trigger-desc">Checkout KeyError: 'currency_code' (matches seeded runbook &amp; incident)</span>
+            </div>
           </div>
         </div>
 
@@ -458,6 +462,7 @@
                 <option value="/caught">GET /caught</option>
                 <option value="/crash">GET /crash</option>
                 <option value="/new-issue">GET /new-issue</option>
+                <option value="/checkout">GET /checkout</option>
               </select>
             </div>
             <div class="form-row">

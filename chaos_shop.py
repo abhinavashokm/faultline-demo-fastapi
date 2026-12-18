@@ -24,7 +24,7 @@ load_dotenv()
 async def lifespan(app: FastAPI):
     faultline.init(
         dsn=os.getenv("FAULTLINE_DSN"),
-        environment="development"
+        environment="development",
     )
     yield
     faultline.close(timeout=2.0)
@@ -123,6 +123,25 @@ async def unhandled():
     catalog = {"widget": 29.99, "gadget": 49.99}
     item = catalog["flux-capacitor"]  # KeyError: product not found
     return {"item": item}
+
+
+def serialize_payment_payload(cart: dict[str, object]) -> dict[str, object]:
+    """Serialize a legacy cart record for payment processing."""
+    return {
+        "cart_id": cart["cart_id"],
+        "amount_cents": cart["amount_cents"],
+        "currency_code": cart["currency_code"],
+    }
+
+
+@app.api_route("/checkout", methods=["GET", "POST"])
+async def checkout():
+    """Simulates a checkout 500 caused by a missing currency_code on legacy carts."""
+    legacy_cart: dict[str, object] = {
+        "cart_id": "cart_legacy_014",
+        "amount_cents": 4999,
+    }
+    return {"status": "ok", "payment": serialize_payment_payload(legacy_cart)}
 
 
 @app.get("/new-issue")
