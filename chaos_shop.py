@@ -8,6 +8,7 @@ import logging
 import os
 import random
 import time
+import uuid
 
 from dotenv import load_dotenv
 
@@ -122,6 +123,22 @@ async def unhandled():
     catalog = {"widget": 29.99, "gadget": 49.99}
     item = catalog["flux-capacitor"]  # KeyError: product not found
     return {"item": item}
+
+
+@app.get("/new-issue")
+async def new_issue(title: str | None = None):
+    """Generates a unique exception on every request to trigger a brand-new Faultline issue."""
+    tag = uuid.uuid4().hex[:8]
+    exc_type = type(f"SimulatedAlertError_{tag}", (RuntimeError,), {})
+    message = title.strip() if title and title.strip() else f"Simulated new issue ({tag})"
+    try:
+        raise exc_type(message)
+    except RuntimeError as exc:
+        faultline.capture_exception(exc)
+        raise HTTPException(
+            status_code=500,
+            detail={"error_type": exc_type.__name__, "message": message},
+        )
 
 
 # Performance testing endpoints
